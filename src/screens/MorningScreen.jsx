@@ -5,12 +5,12 @@ import badSleep from "../assets/icons/bad-sleep.svg";
 import noSleep from "../assets/icons/no-sleep.svg";
 
 // other imports
-import { useState, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import backSVG from "../assets/icons/back.svg";
 import forwardSVG from "../assets/icons/forward.svg";
-import ReactQuill from "react-quill-new";
-import "react-quill-new/dist/quill.bubble.css";
+import JournalEditor from "../components/JournalEditor";
+import { journalHtml } from "../utils/journalHtml";
 
 // data fetching
 import { useMutation } from "@tanstack/react-query";
@@ -50,6 +50,7 @@ export default function MorningScreen() {
 	const navigate = useNavigate();
 	const token = localStorage.getItem("access_token");
 	const mutation = useMutation({
+		onSuccess: () => navigate("/home"),
 		mutationFn: (journalEntry) => {
 			return axios.post(`${backendUrl}/journal/morning`, journalEntry, {
 				headers: { authorization: `Bearer ${token}` },
@@ -109,17 +110,15 @@ export default function MorningScreen() {
 	};
 
 	const onAnswer = () => {
-		setMorningJournal({
-			...morningJournal,
-			answer: answer,
-		});
 		setJourney(journey + 1);
 	};
 
 	const completeMorningReflection = () => {
-		setMorningJournal({ ...morningJournal, reflection: reflection });
-		mutation.mutateAsync(morningJournal);
-		setJourney(journey + 1);
+		mutation.mutate({
+			...morningJournal,
+			answer: journalHtml(answer),
+			reflection: journalHtml(reflection),
+		});
 	};
 
 	switch (journey) {
@@ -234,9 +233,7 @@ export default function MorningScreen() {
 					</h3>
 					<br />
 					<br />
-					<ReactQuill
-						className="editor"
-						theme="bubble"
+					<JournalEditor
 						value={answer}
 						onChange={setAnswer}
 					/>
@@ -259,14 +256,13 @@ export default function MorningScreen() {
 					</h3>
 					<br />
 					<br />
-					<ReactQuill
-						className="editor"
-						theme="bubble"
+					<JournalEditor
 						value={reflection}
 						onChange={setReflection}
 					/>
 					<br />
-					<button className="cta" onClick={completeMorningReflection}>
+					{mutation.isError && <p role="alert">Unable to save. Please try again.</p>}
+					<button className="cta" onClick={completeMorningReflection} disabled={mutation.isLoading}>
 						complete morning reflection
 					</button>
 				</section>

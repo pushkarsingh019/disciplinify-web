@@ -34,10 +34,9 @@ export default function App() {
 					}
 				);
 				const { tasks } = data;
-				console.log(tasks);
 				setTasks(tasks);
-			} catch (error) {
-				console.error(error);
+			} catch {
+				console.error("Unable to load daily tasks.");
 			}
 		}
 		fetchData();

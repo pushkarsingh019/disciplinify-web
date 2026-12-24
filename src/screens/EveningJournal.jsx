@@ -1,8 +1,8 @@
 import { useState } from "react";
 import forwardSVG from "../assets/icons/forward.svg";
 import backSVG from "../assets/icons/back.svg";
-import ReactQuill from "react-quill-new";
-import "react-quill-new/dist/quill.bubble.css";
+import JournalEditor from "../components/JournalEditor";
+import { journalHtml } from "../utils/journalHtml";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { backendUrl } from "../utils/config";
@@ -21,9 +21,8 @@ export default function EveningJournal() {
   const navigate = useNavigate();
   const token = localStorage.getItem("access_token");
   const mutation = useMutation({
+    onSuccess: () => navigate("/home"),
     mutationFn: (journalEntry) => {
-      console.log("journal entry -----");
-      console.log(journalEntry);
       return axios.post(`${backendUrl}/journal/evening`, journalEntry, {
         headers: { authorization: `Bearer ${token}` },
       });
@@ -40,11 +39,11 @@ export default function EveningJournal() {
     setJourney(journey + 1);
   };
 
-  const completeEveningReflection = async () => {
-    const updatedJournal = { ...eveningJournal, aBetterToday: betterToday };
-    await setEveningJournal(updatedJournal);
-    mutation.mutateAsync(updatedJournal);
-    setJourney(journey + 1);
+  const completeEveningReflection = () => {
+    mutation.mutate({
+      ...eveningJournal,
+      aBetterToday: journalHtml(betterToday),
+    });
   };
 
   switch (journey) {
@@ -113,14 +112,13 @@ export default function EveningJournal() {
           </h3>
           <br />
           <br />
-          <ReactQuill
-            className="editor"
-            theme="bubble"
+          <JournalEditor
             value={betterToday}
             onChange={setBetterToday}
           />
           <br />
-          <button className="cta" onClick={completeEveningReflection}>
+          {mutation.isError && <p role="alert">Unable to save. Please try again.</p>}
+          <button className="cta" onClick={completeEveningReflection} disabled={mutation.isLoading}>
             complete evening reflection
           </button>
         </section>
