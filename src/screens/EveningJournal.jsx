@@ -1,8 +1,8 @@
 import { useState } from "react";
 import forwardSVG from "../assets/icons/forward.svg";
 import backSVG from "../assets/icons/back.svg";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.bubble.css";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.bubble.css";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { backendUrl } from "../utils/config";

@@ -9,8 +9,8 @@ import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import backSVG from "../assets/icons/back.svg";
 import forwardSVG from "../assets/icons/forward.svg";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.bubble.css";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.bubble.css";
 
 // data fetching
 import { useMutation } from "@tanstack/react-query";
